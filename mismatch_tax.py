@@ -5,16 +5,18 @@ own measured microbench ceilings.
 
     mismatch_tax = 1 - (roofline_step_ms / measured_tpot_ms)
 
-A tax of 0.57 means the silicon delivered 43% of what its measured GEMM and
-bandwidth ceilings say it could, at that batch and context. The tax is NOT a
+A tax of 0.40 means the silicon delivered 60% of what its GEMM and bandwidth
+ceilings say it could, at that batch and context. Despite the column name, this
+is same-chip configuration loss against a roofline, not the mismatch tax of the
+companion paper (see README). The tax is NOT a
 vendor-vs-vendor claim; it is the gap between a card's own ceilings and what the
 serving stack extracted from it. Serving-stack version is a known >2x variable on
 identical hardware, so cells are only comparable within the caveats in
-MEASURED_CORPUS.md.
+data/measured/README.md and RESULTS.md.
 
-Why roofline, not spec sheet: ceilings are measured on the rented box at capture
-time (GEMM bf16 n=8192, device-to-device bandwidth). Spec-sheet numbers would
-inflate the tax with the vendor's marketing margin.
+Ceilings: GEMM is measured on the rented box (bf16, n=8192). The measured
+device-to-device copy bandwidth understates read bandwidth (Defect 17), so the
+headline run uses vendor spec bandwidth (--bw spec), an upper bound on the tax.
 
 Usage:
     python mismatch_tax.py data/measured/            # all cells in a directory
